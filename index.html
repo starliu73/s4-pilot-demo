@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48小时上线 S/4 试点 · 在线演示（晟驰精密）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231450f0'/%3E%3Ctext x='16' y='22' font-size='12' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES4%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#1450f0;--blue-d:#0d3ab8;--bg:#f4f7fb;--line:#e5eaf2;--txt:#1c2b41;--sub:#7a8699;--red:#e5484d;--green:#18a058}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+#app{display:flex;min-height:100vh}
+.side{width:208px;background:linear-gradient(180deg,#0d2149,#122c5e);color:#cdd8ee;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0}
+.logo{display:flex;gap:10px;align-items:center;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-mark{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.logo-txt{min-width:0}
+.logo-txt b{display:block;color:#fff;font-size:14px;max-width:126px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo-txt span{font-size:11px;color:#8fa3c8}
+nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-item{display:block;padding:11px 22px;color:#cdd8ee;cursor:pointer;font-size:13.5px;border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(20,80,240,.28);color:#fff;border-left-color:#4d8bff;font-weight:600}
+.side-foot{padding:12px 16px;font-size:11px;color:#7288b0;border-top:1px solid rgba(255,255,255,.08);line-height:1.7}
+.main{margin-left:208px;flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:5;gap:10px}
+.topbar h1{font-size:17px}
+.top-actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+.content{padding:20px 24px 40px;flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card .lbl{font-size:12px;color:var(--sub)}
+.card .val{font-size:22px;font-weight:700;margin-top:6px;word-break:break-all}
+.val.blue{color:var(--blue)}.val.green{color:var(--green)}.val.red{color:var(--red)}.val.orange{color:#c77700}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.panel h3{font-size:14px;margin-bottom:12px}
+.panel .head-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.panel .head-row h3{margin:0}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{height:32px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;font-size:13px}
+input,select,textarea{font-family:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}
+th{color:var(--sub);font-weight:600;background:#f8fafd}
+tbody tr:hover{background:#f5f8ff}
+td.num,th.num{text-align:right}
+td.empty{color:var(--sub);text-align:center;padding:24px 10px!important}
+.btn{height:32px;padding:0 14px;border-radius:7px;border:1px solid transparent;cursor:pointer;font-size:13px;background:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.ghost{border-color:var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.danger{border-color:#f3c1c3;color:var(--red)}
+.btn.danger:hover{background:#fdf1f1}
+.btn.sm{height:26px;padding:0 10px;font-size:12px;border-radius:6px}
+.btn.link{background:none;border:none;color:var(--blue);padding:0 6px;height:24px}
+.btn.link:hover{text-decoration:underline}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px}
+.badge.green{background:#e6f6ee;color:var(--green)}
+.badge.red{background:#fdebec;color:var(--red)}
+.badge.orange{background:#fef4e2;color:#c77700}
+.badge.gray{background:#eef1f6;color:var(--sub)}
+.badge.blue{background:#e8effe;color:var(--blue)}
+.mask{display:none;position:fixed;inset:0;background:rgba(13,26,51,.45);z-index:50;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto}
+.modal{background:#fff;border-radius:12px;width:620px;max-width:100%;box-shadow:0 12px 40px rgba(13,26,51,.25)}
+.modal.wide{width:780px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.icon-btn{border:none;background:none;font-size:22px;cursor:pointer;color:var(--sub);line-height:1}
+.icon-btn:hover{color:var(--red)}
+.modal-body{padding:16px 18px;max-height:66vh;overflow:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.frm-row{display:flex;align-items:center;margin-bottom:12px;gap:10px}
+.frm-row label{width:78px;color:var(--sub);font-size:13px;flex-shrink:0}
+.frm-row input,.frm-row select{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;min-width:0}
+.frm-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.static{color:var(--txt);font-size:13px;word-break:break-all}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99;display:none;padding:10px 22px;border-radius:8px;color:#fff;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:80vw}
+#toast.ok{background:#1d9e5f}
+#toast.err{background:#d64545}
+.muted{color:var(--sub);font-size:12.5px;line-height:1.8}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--txt);cursor:pointer;white-space:nowrap}
+@media(max-width:760px){.side{display:none}.main{margin-left:0}.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark">S/4</div>
+      <div class="logo-txt"><b>晟驰精密（演示）</b><span>S/4 试点 · 在线演示版</span></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">演示数据为虚构<br>您的操作只存本浏览器<br>不联网、不上传</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">仪表盘</h1>
+      <div class="top-actions">
+        <span class="badge orange">演示数据·虚构</span>
+        <button class="btn ghost sm" onclick="resetDemo()">重置演示数据</button>
+        <a class="btn primary sm" href="./s4-pilot-local.zip" download>下载本机版</a>
+      </div>
+    </header>
+    <div id="content" class="content"></div>
+  </main>
+</div>
+<div class="mask" id="mask">
+  <div class="modal" id="modalBox">
+    <div class="modal-head"><span id="modalTitle"></span><button class="icon-btn" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" id="modalSave">保存</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+var SEED = {"today":"2026-11-11","products":[{"id":1,"code":"10001","name":"电机端盖 EDC-200","spec":"6061-T6 阳极氧化","unit":"件","category":"成品","purchase_price":201.13,"sale_price":298.0,"safety_stock":50.0,"stock":100.0,"enabled":1,"item_type":"成品","is_batch":1,"drawing_no":"EDC-200"},{"id":2,"code":"10002","name":"变速箱拨叉 FG-350","spec":"40Cr 调质","unit":"件","category":"成品","purchase_price":106.99,"sale_price":168.0,"safety_stock":30.0,"stock":20.0,"enabled":1,"item_type":"成品","is_batch":1,"drawing_no":"FG-350"},{"id":3,"code":"10003","name":"制动支架 BS-120","spec":"Q235 喷塑","unit":"件","category":"成品","purchase_price":47.52,"sale_price":88.0,"safety_stock":40.0,"stock":140.0,"enabled":1,"item_type":"成品","is_batch":1,"drawing_no":"BS-120"},{"id":4,"code":"20001","name":"端盖粗坯 EDC-200-01","spec":"车削后","unit":"件","category":"半成品","purchase_price":114.4,"sale_price":0.0,"safety_stock":50.0,"stock":520.0,"enabled":1,"item_type":"半成品","is_batch":1,"drawing_no":"EDC-200-01"},{"id":5,"code":"30001","name":"铝棒 6061-T6","spec":"Ø120×3000","unit":"根","category":"原材料","purchase_price":480.0,"sale_price":0.0,"safety_stock":80.0,"stock":74.0,"enabled":1,"item_type":"原材料","is_batch":1,"drawing_no":""},{"id":6,"code":"30002","name":"40Cr 圆钢","spec":"Ø55","unit":"米","category":"原材料","purchase_price":42.0,"sale_price":0.0,"safety_stock":100.0,"stock":868.0,"enabled":1,"item_type":"原材料","is_batch":1,"drawing_no":""},{"id":7,"code":"30003","name":"Q235 板材","spec":"t12×1250×2500","unit":"张","category":"原材料","purchase_price":342.0,"sale_price":0.0,"safety_stock":10.0,"stock":76.0,"enabled":1,"item_type":"原材料","is_batch":1,"drawing_no":""},{"id":8,"code":"30004","name":"硬质合金刀片","spec":"CNMG120408","unit":"片","category":"辅料","purchase_price":18.5,"sale_price":0.0,"safety_stock":60.0,"stock":496.0,"enabled":1,"item_type":"辅料","is_batch":0,"drawing_no":""},{"id":9,"code":"30005","name":"切削液","spec":"半合成 20L/桶","unit":"桶","category":"辅料","purchase_price":260.0,"sale_price":0.0,"safety_stock":5.0,"stock":14.399999999999999,"enabled":1,"item_type":"辅料","is_batch":0,"drawing_no":""},{"id":10,"code":"30006","name":"内六角螺栓","spec":"M8×30 8.8级","unit":"个","category":"标准件","purchase_price":0.32,"sale_price":0.0,"safety_stock":1000.0,"stock":4320.0,"enabled":1,"item_type":"标准件","is_batch":0,"drawing_no":""}],"customers":[{"id":1,"name":"常州汇成汽车零部件有限公司","contact":"赵经理","phone":"0519-88880001","address":"常州市武进国家高新区","note":"Tier1 客户，月结60天"},{"id":2,"name":"宁波联达传动系统有限公司","contact":"孙工","phone":"0574-88880002","address":"宁波市北仑区","note":"拨叉主客户"},{"id":3,"name":"合肥众擎新能源汽车科技有限公司","contact":"何经理","phone":"0551-88880003","address":"合肥市经开区","note":"新项目客户"}],"suppliers":[{"id":1,"name":"无锡华锦铝业有限公司","contact":"钱总","phone":"0510-66660001","address":"无锡市新吴区","note":"铝棒主供，炉号随货"},{"id":2,"name":"江阴恒特钢贸易有限公司","contact":"吴经理","phone":"0510-66660002","address":"江阴市澄江街道","note":"圆钢/板材"},{"id":3,"name":"昆山锐锋刀具商贸有限公司","contact":"马经理","phone":"0512-66660003","address":"昆山市玉山镇","note":"刀片/切削液"},{"id":4,"name":"上海晋标紧固件有限公司","contact":"李经理","phone":"021-66660004","address":"上海市松江区","note":"标准件"}],"work_centers":[{"id":1,"code":"WC-01","name":"数控车床组","rate":80.0,"note":""},{"id":2,"code":"WC-02","name":"加工中心组","rate":120.0,"note":""},{"id":3,"code":"WC-03","name":"钳工组","rate":40.0,"note":""},{"id":4,"code":"WC-04","name":"质检站","rate":50.0,"note":""}],"boms":[{"id":1,"parent_code":"10001","component_code":"20001","qty":1.0},{"id":2,"parent_code":"10001","component_code":"30004","qty":0.5},{"id":3,"parent_code":"10001","component_code":"30005","qty":0.02},{"id":4,"parent_code":"10001","component_code":"30006","qty":4.0},{"id":6,"parent_code":"10002","component_code":"30002","qty":0.4},{"id":7,"parent_code":"10002","component_code":"30004","qty":0.3},{"id":8,"parent_code":"10002","component_code":"30006","qty":2.0},{"id":9,"parent_code":"10003","component_code":"30003","qty":0.02},{"id":10,"parent_code":"10003","component_code":"30004","qty":0.2},{"id":11,"parent_code":"10003","component_code":"30006","qty":4.0},{"id":5,"parent_code":"20001","component_code":"30001","qty":0.18}],"routings":[{"id":2,"item_code":"10001","op_no":"OP10","wc_code":"WC-02","hours":0.5,"op_desc":"精铣腔面与孔系"},{"id":3,"item_code":"10001","op_no":"OP20","wc_code":"WC-03","hours":0.15,"op_desc":"去毛刺修边"},{"id":4,"item_code":"10001","op_no":"OP30","wc_code":"WC-04","hours":0.1,"op_desc":"终检与批次标识"},{"id":5,"item_code":"10002","op_no":"OP10","wc_code":"WC-01","hours":0.35,"op_desc":"车削仿形"},{"id":6,"item_code":"10002","op_no":"OP20","wc_code":"WC-02","hours":0.4,"op_desc":"铣叉口"},{"id":7,"item_code":"10002","op_no":"OP30","wc_code":"WC-03","hours":0.1,"op_desc":"去毛刺"},{"id":8,"item_code":"10002","op_no":"OP40","wc_code":"WC-04","hours":0.08,"op_desc":"终检"},{"id":9,"item_code":"10003","op_no":"OP10","wc_code":"WC-02","hours":0.25,"op_desc":"铣外形钻孔"},{"id":10,"item_code":"10003","op_no":"OP20","wc_code":"WC-03","hours":0.08,"op_desc":"去毛刺"},{"id":11,"item_code":"10003","op_no":"OP30","wc_code":"WC-04","hours":0.05,"op_desc":"终检"},{"id":1,"item_code":"20001","op_no":"OP10","wc_code":"WC-01","hours":0.35,"op_desc":"粗车外圆/端面"}],"batches":[{"id":5,"item_code":"10001","batch_no":"P2610-A","lot_no":"","qty_in":180.0,"qty_out":80.0,"in_date":"2026-10-20","supplier_name":"","note":"工单 MO202610180001 完工入库"},{"id":8,"item_code":"10001","batch_no":"P261111-02","lot_no":"","qty_in":500.0,"qty_out":500.0,"in_date":"2026-11-11","supplier_name":"","note":"工单 MO202611110001 完工入库"},{"id":6,"item_code":"10002","batch_no":"P2610-B","lot_no":"","qty_in":80.0,"qty_out":60.0,"in_date":"2026-10-23","supplier_name":"","note":"工单 MO202610210001 完工入库"},{"id":7,"item_code":"10003","batch_no":"P2610-C","lot_no":"","qty_in":200.0,"qty_out":60.0,"in_date":"2026-10-26","supplier_name":"","note":"工单 MO202610240001 完工入库"},{"id":9,"item_code":"20001","batch_no":"SP-期初-01","lot_no":"","qty_in":500.0,"qty_out":0.0,"in_date":"2026-09-30","supplier_name":"期初结存","note":"期初库存导入"},{"id":4,"item_code":"20001","batch_no":"SP-2610-01","lot_no":"","qty_in":700.0,"qty_out":680.0,"in_date":"2026-10-16","supplier_name":"","note":"工单 MO202610150001 完工入库"},{"id":1,"item_code":"30001","batch_no":"AL-6061-261001","lot_no":"6061-A8836","qty_in":200.0,"qty_out":126.0,"in_date":"2026-10-08","supplier_name":"无锡华锦铝业有限公司","note":"采购入库"},{"id":2,"item_code":"30002","batch_no":"40CR-261012","lot_no":"40Cr-B2211","qty_in":900.0,"qty_out":32.0,"in_date":"2026-10-12","supplier_name":"江阴恒特钢贸易有限公司","note":"采购入库"},{"id":3,"item_code":"30003","batch_no":"Q235-260928","lot_no":"Q235-C1107","qty_in":80.0,"qty_out":4.0,"in_date":"2026-10-12","supplier_name":"江阴恒特钢贸易有限公司","note":"采购入库"}],"prod_orders":[{"id":1,"order_no":"MO202610150001","item_code":"20001","qty":700.0,"status":"完工","so_id":0,"quote_id":0,"batch_no":"SP-2610-01","order_date":"2026-10-15","finish_date":"2026-10-16","note":""},{"id":2,"order_no":"MO202610180001","item_code":"10001","qty":180.0,"status":"完工","so_id":0,"quote_id":0,"batch_no":"P2610-A","order_date":"2026-10-18","finish_date":"2026-10-20","note":""},{"id":3,"order_no":"MO202610210001","item_code":"10002","qty":80.0,"status":"完工","so_id":0,"quote_id":0,"batch_no":"P2610-B","order_date":"2026-10-21","finish_date":"2026-10-23","note":""},{"id":4,"order_no":"MO202610240001","item_code":"10003","qty":200.0,"status":"完工","so_id":0,"quote_id":0,"batch_no":"P2610-C","order_date":"2026-10-24","finish_date":"2026-10-26","note":""},{"id":5,"order_no":"MO202611110001","item_code":"10001","qty":500.0,"status":"完工","so_id":0,"quote_id":1,"batch_no":"P261111-02","order_date":"2026-11-11","finish_date":"2026-11-11","note":"报价单 BJ202611110001 急单"}],"prod_issues":[{"id":1,"order_id":1,"item_code":"30001","batch_no":"AL-6061-261001","qty":126.0,"issue_date":"2026-10-15"},{"id":2,"order_id":2,"item_code":"20001","batch_no":"SP-2610-01","qty":180.0,"issue_date":"2026-10-18"},{"id":3,"order_id":2,"item_code":"30004","batch_no":"","qty":90.0,"issue_date":"2026-10-18"},{"id":4,"order_id":2,"item_code":"30005","batch_no":"","qty":3.6,"issue_date":"2026-10-18"},{"id":5,"order_id":2,"item_code":"30006","batch_no":"","qty":720.0,"issue_date":"2026-10-18"},{"id":6,"order_id":3,"item_code":"30002","batch_no":"40CR-261012","qty":32.0,"issue_date":"2026-10-21"},{"id":7,"order_id":3,"item_code":"30004","batch_no":"","qty":24.0,"issue_date":"2026-10-21"},{"id":8,"order_id":3,"item_code":"30006","batch_no":"","qty":160.0,"issue_date":"2026-10-21"},{"id":9,"order_id":4,"item_code":"30003","batch_no":"Q235-260928","qty":4.0,"issue_date":"2026-10-24"},{"id":10,"order_id":4,"item_code":"30004","batch_no":"","qty":40.0,"issue_date":"2026-10-24"},{"id":11,"order_id":4,"item_code":"30006","batch_no":"","qty":800.0,"issue_date":"2026-10-24"},{"id":12,"order_id":5,"item_code":"20001","batch_no":"SP-2610-01","qty":500.0,"issue_date":"2026-11-11"},{"id":13,"order_id":5,"item_code":"30004","batch_no":"","qty":250.0,"issue_date":"2026-11-11"},{"id":14,"order_id":5,"item_code":"30005","batch_no":"","qty":10.0,"issue_date":"2026-11-11"},{"id":15,"order_id":5,"item_code":"30006","batch_no":"","qty":2000.0,"issue_date":"2026-11-11"}],"prod_confirms":[{"id":1,"order_id":1,"op_no":"OP10","wc_code":"WC-01","hours":245.0,"worker":"周建国","qty_ok":700.0,"qty_ng":0.0,"conf_date":"2026-10-16"},{"id":2,"order_id":2,"op_no":"OP10","wc_code":"WC-02","hours":90.0,"worker":"吴卫东","qty_ok":180.0,"qty_ng":0.0,"conf_date":"2026-10-19"},{"id":3,"order_id":2,"op_no":"OP20","wc_code":"WC-03","hours":27.0,"worker":"郑海峰","qty_ok":180.0,"qty_ng":0.0,"conf_date":"2026-10-19"},{"id":4,"order_id":2,"op_no":"OP30","wc_code":"WC-04","hours":18.0,"worker":"李文娟","qty_ok":178.0,"qty_ng":2.0,"conf_date":"2026-10-20"},{"id":5,"order_id":3,"op_no":"OP10","wc_code":"WC-01","hours":28.0,"worker":"周建国","qty_ok":80.0,"qty_ng":0.0,"conf_date":"2026-10-22"},{"id":6,"order_id":3,"op_no":"OP20","wc_code":"WC-02","hours":32.0,"worker":"吴卫东","qty_ok":80.0,"qty_ng":0.0,"conf_date":"2026-10-22"},{"id":7,"order_id":3,"op_no":"OP30","wc_code":"WC-03","hours":8.0,"worker":"郑海峰","qty_ok":80.0,"qty_ng":0.0,"conf_date":"2026-10-23"},{"id":8,"order_id":3,"op_no":"OP40","wc_code":"WC-04","hours":6.4,"worker":"李文娟","qty_ok":80.0,"qty_ng":0.0,"conf_date":"2026-10-23"},{"id":9,"order_id":4,"op_no":"OP10","wc_code":"WC-02","hours":50.0,"worker":"吴卫东","qty_ok":200.0,"qty_ng":0.0,"conf_date":"2026-10-25"},{"id":10,"order_id":4,"op_no":"OP20","wc_code":"WC-03","hours":16.0,"worker":"郑海峰","qty_ok":200.0,"qty_ng":0.0,"conf_date":"2026-10-25"},{"id":11,"order_id":4,"op_no":"OP30","wc_code":"WC-04","hours":10.0,"worker":"李文娟","qty_ok":200.0,"qty_ng":0.0,"conf_date":"2026-10-26"},{"id":12,"order_id":5,"op_no":"OP10","wc_code":"WC-02","hours":250.0,"worker":"吴卫东","qty_ok":500.0,"qty_ng":0.0,"conf_date":"2026-11-11"},{"id":13,"order_id":5,"op_no":"OP20","wc_code":"WC-03","hours":75.0,"worker":"郑海峰","qty_ok":500.0,"qty_ng":0.0,"conf_date":"2026-11-11"},{"id":14,"order_id":5,"op_no":"OP30","wc_code":"WC-04","hours":50.0,"worker":"李文娟","qty_ok":500.0,"qty_ng":0.0,"conf_date":"2026-11-11"}],"quotations":[{"id":1,"quote_no":"BJ202611110001","item_code":"10001","qty":500.0,"finish":"阳极氧化","target_margin":0.25,"admin_rate":0.08,"unit_price":306.91,"total_price":153455.0,"lead_days":26,"customer_id":1,"so_id":4,"status":"已转订单","quote_date":"2026-11-11","note":"汇成急单，当日交付演示"}],"batch_shipments":[{"id":1,"batch_id":5,"so_id":1,"qty":80.0,"note":"客户合肥众擎"},{"id":2,"batch_id":6,"so_id":3,"qty":60.0,"note":"客户宁波联达"},{"id":3,"batch_id":7,"so_id":2,"qty":60.0,"note":"客户常州汇成"},{"id":4,"batch_id":8,"so_id":4,"qty":500.0,"note":"客户常州汇成，当日发货"}],"sales_orders":[{"id":1,"order_no":"XS202610280001","customer_id":3,"order_date":"2026-10-28","total_amount":23840.0,"received_amount":23840.0,"note":"审厂追溯演示批（批次 P2610-A）","items":[{"order_id":1,"product_id":1,"qty":80.0,"price":298.0,"amount":23840.0,"cost":201.13}]},{"id":2,"order_no":"XS202611050001","customer_id":1,"order_date":"2026-11-05","total_amount":5280.0,"received_amount":0.0,"note":"月结客户，未到收款期","items":[{"order_id":2,"product_id":3,"qty":60.0,"price":88.0,"amount":5280.0,"cost":47.52}]},{"id":3,"order_no":"XS202611080001","customer_id":2,"order_date":"2026-11-08","total_amount":10080.0,"received_amount":10080.0,"note":"现结订单","items":[{"order_id":3,"product_id":2,"qty":60.0,"price":168.0,"amount":10080.0,"cost":106.99}]},{"id":4,"order_no":"XS202611110001","customer_id":1,"order_date":"2026-11-11","total_amount":153455.0,"received_amount":76727.5,"note":"报价单 BJ202611110001 转销售订单","items":[{"order_id":4,"product_id":1,"qty":500.0,"price":306.91,"amount":153455.0,"cost":201.13}]}],"purchase_orders":[{"id":1,"order_no":"CG202610080001","supplier_id":1,"order_date":"2026-10-08","total_amount":96000.0,"paid_amount":96000.0,"note":"铝棒补货，炉号随货","items":[{"order_id":1,"product_id":5,"qty":200.0,"price":480.0,"amount":96000.0}]},{"id":2,"order_no":"CG202610120001","supplier_id":2,"order_date":"2026-10-12","total_amount":65160.0,"paid_amount":40000.0,"note":"圆钢+板材，部分付款","items":[{"order_id":2,"product_id":6,"qty":900.0,"price":42.0,"amount":37800.0},{"order_id":2,"product_id":7,"qty":80.0,"price":342.0,"amount":27360.0}]},{"id":3,"order_no":"CG202610150001","supplier_id":3,"order_date":"2026-10-15","total_amount":16300.0,"paid_amount":0.0,"note":"刀片与切削液，月结","items":[{"order_id":3,"product_id":8,"qty":600.0,"price":18.5,"amount":11100.0},{"order_id":3,"product_id":9,"qty":20.0,"price":260.0,"amount":5200.0}]},{"id":5,"order_no":"CG202610180002","supplier_id":3,"order_date":"2026-10-18","total_amount":7630.0,"paid_amount":7630.0,"note":"刀片/切削液追加采购","items":[{"order_id":5,"product_id":8,"qty":300.0,"price":18.5,"amount":5550.0},{"order_id":5,"product_id":9,"qty":8.0,"price":260.0,"amount":2080.0}]},{"id":4,"order_no":"CG202610200001","supplier_id":4,"order_date":"2026-10-20","total_amount":2560.0,"paid_amount":2560.0,"note":"标准件补货","items":[{"order_id":4,"product_id":10,"qty":8000.0,"price":0.32,"amount":2560.0}]}],"transactions":[{"id":6,"trans_no":"SZ202611110006","trans_date":"2026-10-05","direction":-1,"category":"其他支出","party_type":"","party_id":0,"order_type":"","order_id":0,"amount":6000.0,"note":"厂房房租（10月）"},{"id":1,"trans_no":"SZ202611110001","trans_date":"2026-10-08","direction":-1,"category":"采购付款","party_type":"supplier","party_id":1,"order_type":"purchase","order_id":1,"amount":96000.0,"note":"全额付款"},{"id":2,"trans_no":"SZ202611110002","trans_date":"2026-10-15","direction":-1,"category":"采购付款","party_type":"supplier","party_id":2,"order_type":"purchase","order_id":2,"amount":40000.0,"note":"预付定金"},{"id":11,"trans_no":"SZ202612100001","trans_date":"2026-10-18","direction":-1,"category":"采购付款","party_type":"supplier","party_id":3,"order_type":"purchase","order_id":5,"amount":7630.0,"note":"采购单 CG202610180002 付款"},{"id":3,"trans_no":"SZ202611110003","trans_date":"2026-10-20","direction":-1,"category":"采购付款","party_type":"supplier","party_id":4,"order_type":"purchase","order_id":4,"amount":2560.0,"note":"全额付款"},{"id":4,"trans_no":"SZ202611110004","trans_date":"2026-10-28","direction":1,"category":"销售收款","party_type":"customer","party_id":3,"order_type":"sales","order_id":1,"amount":23840.0,"note":"现结收款"},{"id":7,"trans_no":"SZ202611110007","trans_date":"2026-10-30","direction":-1,"category":"其他支出","party_type":"","party_id":0,"order_type":"","order_id":0,"amount":1800.0,"note":"水电费（10月）"},{"id":8,"trans_no":"SZ202611110008","trans_date":"2026-11-02","direction":1,"category":"其他收入","party_type":"","party_id":0,"order_type":"","order_id":0,"amount":500.0,"note":"边角料出售"},{"id":9,"trans_no":"SZ202611110009","trans_date":"2026-11-06","direction":-1,"category":"其他支出","party_type":"","party_id":0,"order_type":"","order_id":0,"amount":800.0,"note":"成品运费"},{"id":5,"trans_no":"SZ202611110005","trans_date":"2026-11-08","direction":1,"category":"销售收款","party_type":"customer","party_id":2,"order_type":"sales","order_id":3,"amount":10080.0,"note":"现结收款"},{"id":10,"trans_no":"SZ202611110010","trans_date":"2026-11-11","direction":1,"category":"销售收款","party_type":"customer","party_id":1,"order_type":"sales","order_id":4,"amount":76727.5,"note":"急单预收款"}]};
+var LS_KEY = 's4pilot_demo_v2';
+var TODAY = SEED.today || '2026-11-11';
+var ST = null;
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function money(n){ var v = Number(n)||0; return v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtQty(n){ var v = Number(n)||0; return Number.isInteger(v) ? String(v) : String(Math.round(v*100)/100); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function saveState(){ if(ST){ ST.__v = 1; try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} } }
+function loadState(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(raw){ var st = JSON.parse(raw); if(st && st.__v === 1) return st; } }catch(e){}
+  var st2 = clone(SEED); st2.__v = 1; ST = st2; saveState(); return st2;
+}
+function resetDemo(){
+  if(!confirm('将恢复演示初始数据（您在浏览器内的改动会被清空），确定继续？')) return;
+  localStorage.removeItem(LS_KEY); ST = loadState(); toast('演示数据已重置'); refresh();
+}
+ST = loadState();
+
+function nextId(arr){ return arr.reduce(function(m,r){ return Math.max(m, Number(r.id)||0); }, 0) + 1; }
+function P(code){ return (ST.products||[]).find(function(p){ return p.code === code; }); }
+function dateStamp(){ return TODAY.replace(/-/g,''); }
+function nextNo(prefix, arr, col){
+  col = col || 'order_no';
+  var base = prefix + dateStamp(), mx = 0;
+  (arr||[]).forEach(function(r){ var v = String(r[col]||''); if(v.indexOf(base) === 0){ var n = parseInt(v.slice(base.length), 10)||0; if(n>mx) mx=n; } });
+  var s = String(mx+1); while(s.length<4) s='0'+s;
+  return base + s;
+}
+function partyName(type, id){
+  var arr = type==='customer' ? ST.customers : ST.suppliers;
+  var x = (arr||[]).find(function(c){ return c.id === id; });
+  return x ? x.name : '-';
+}
+function batchRem(itemCode){ return Number((ST.batches||[]).filter(function(b){ return b.item_code===itemCode; }).reduce(function(s,b){ return s + (Number(b.qty_in)||0) - (Number(b.qty_out)||0); },0).toFixed(4)); }
+
+function toast(msg, ok){
+  var t = $('#toast'); t.textContent = msg; t.className = (ok === false) ? 'err' : 'ok'; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(function(){ t.style.display='none'; }, 2800);
+}
+var _onModalSave = null;
+function openModal(title, bodyHtml, onSave, opts){
+  opts = opts || {};
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = bodyHtml;
+  $('#modalBox').classList.toggle('wide', !!opts.wide);
+  var save = $('#modalSave');
+  save.style.display = opts.hideSave ? 'none' : '';
+  save.textContent = opts.okText || '保存';
+  _onModalSave = function(){
+    try{ if(onSave) onSave(); closeModal(); }
+    catch(e){ toast((e && e.message) || '操作失败', false); }
+  };
+  save.onclick = function(){ _onModalSave(); };
+  $('#mask').style.display = 'flex';
+}
+function closeModal(){ $('#mask').style.display='none'; $('#modalBody').innerHTML=''; _onModalSave=null; }
+function tableHtml(cols, rows){
+  return '<div class="tbl-wrap"><table><thead><tr>' + cols.map(function(c){ return '<th>'+c+'</th>'; }).join('')
+    + '</tr></thead><tbody>' + (rows || '<tr><td class="empty" colspan="99">暂无数据</td></tr>') + '</tbody></table></div>';
+}
+function badge(text, cls){ return '<span class="badge '+cls+'">'+esc(text)+'</span>'; }
+
+var NAV = [
+  ['dashboard','仪表盘'],
+  ['quote','急单报价'],['prod','生产制造'],['trace','批次追溯'],['mfgcost','生产成本'],
+  ['sales','销售出库'],['purchases','采购入库'],['inventory','库存查询'],['products','物料主数据'],
+  ['about','关于与下载']
+];
+var RENDER = {};
+var currentPage = 'dashboard';
+function buildNav(){
+  $('#nav').innerHTML = NAV.map(function(n){
+    return '<div class="nav-item" data-page="'+n[0]+'" onclick="nav(\''+n[0]+'\')">'+n[1]+'</div>';
+  }).join('');
+}
+function nav(key){
+  currentPage = key;
+  document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.toggle('active', el.dataset.page===key); });
+  var item = NAV.find(function(n){ return n[0]===key; });
+  $('#pageTitle').textContent = item ? item[1] : key;
+  refresh();
+}
+async function refresh(){
+  try { await RENDER[currentPage](); }
+  catch(e){ $('#content').innerHTML = '<div class="panel muted">加载失败：'+esc(e.message)+'</div>'; }
+}
+
+// ---------------- 核心逻辑（与本机版同口径） ----------------
+function costBreakdown(itemCode){
+  var comps = (ST.boms||[]).filter(function(b){ return b.parent_code===itemCode; }).map(function(b){
+    var p = P(b.component_code) || {};
+    var c = (Number(b.qty)||0) * (Number(p.purchase_price)||0);
+    return {code:b.component_code, name:p.name||'(未建档)', unit:p.unit||'', qty:Number(b.qty), price:Number(p.purchase_price)||0, cost:Math.round(c*10000)/10000, is_batch:p.is_batch||0};
+  });
+  var ops = (ST.routings||[]).filter(function(r){ return r.item_code===itemCode; }).map(function(r){
+    var w = (ST.work_centers||[]).find(function(x){ return x.code===r.wc_code; }) || {};
+    return {op_no:r.op_no, op_desc:r.op_desc||'', wc_code:r.wc_code, wc_name:w.name||r.wc_code, hours:Number(r.hours), rate:Number(w.rate)||0, cost:Math.round((Number(r.hours)||0)*(Number(w.rate)||0)*100)/100};
+  });
+  var mat = comps.reduce(function(s,c){ return s+c.cost; },0);
+  var labor = ops.reduce(function(s,o){ return s+o.cost; },0);
+  var hrs = ops.reduce(function(s,o){ return s+o.hours; },0);
+  return {components:comps, ops:ops, material:Math.round(mat*100)/100, labor:Math.round(labor*100)/100, total:Math.round((mat+labor)*100)/100, unit_hours:Math.round(hrs*10000)/10000};
+}
+var FINISH_FEE = {'无':0,'阳极氧化':12,'发黑':5,'达克罗':8};
+function quoteCalcIn(item, qty, finish, margin, admin){
+  var bd = costBreakdown(item); var fee = FINISH_FEE[finish]||0;
+  var unitCost = bd.total + fee; var base = unitCost*(1+admin);
+  var price = Math.round(base/(1-margin)*100)/100;
+  var lead = bd.unit_hours>0 ? Math.ceil(qty*bd.unit_hours/16)+2 : 0;
+  var p = P(item) || {};
+  return {item_code:item, qty:qty, finish:finish, target_margin:margin, admin_rate:admin,
+    material:bd.material, labor:bd.labor, finish_fee:fee, admin_fee:Math.round(unitCost*admin*100)/100,
+    unit_cost:Math.round(unitCost*100)/100, unit_price:price, total_price:Math.round(price*qty*100)/100,
+    catalog_price:Number(p.sale_price)||0, lead_days:lead, unit_hours:bd.unit_hours,
+    components:bd.components, ops:bd.ops};
+}
+function prodOrderRow(r){
+  var p = P(r.item_code) || {};
+  var so = r.so_id ? (ST.sales_orders||[]).find(function(x){ return x.id===r.so_id; }) : null;
+  var qu = r.quote_id ? (ST.quotations||[]).find(function(x){ return x.id===r.quote_id; }) : null;
+  return {id:r.id, order_no:r.order_no, item_code:r.item_code, item_name:p.name||r.item_code,
+    unit:p.unit||'', qty:Number(r.qty), status:r.status, batch_no:r.batch_no||'',
+    order_date:r.order_date, finish_date:r.finish_date||'', note:r.note||'',
+    so_id:r.so_id||0, so_no:so?so.order_no:'', quote_id:r.quote_id||0, quote_no:qu?qu.quote_no:''};
+}
+function checkMo(mo){
+  var bd = costBreakdown(mo.item_code); var lines = []; var enough = true;
+  bd.components.forEach(function(c){
+    var need = Math.round(Number(mo.qty)*c.qty*10000)/10000;
+    var avail = c.is_batch ? batchRem(c.code) : (P(c.code)?Number(P(c.code).stock)||0:0);
+    var short = Math.round((need-avail)*10000)/10000;
+    if(short > 0.0001) enough = false;
+    lines.push({code:c.code, name:c.name, need:need, avail:Math.round(avail*10000)/10000, short:Math.max(0,short)});
+  });
+  var lead = (bd.unit_hours>0 && Number(mo.qty)>0) ? Math.ceil(Number(mo.qty)*bd.unit_hours/16)+2 : 0;
+  return {lines:lines, enough:enough, lead_days:lead, unit_hours:bd.unit_hours};
+}
+function issueMo(mo){
+  if(mo.status !== '计划') throw new Error('仅「计划」状态的工单可以领料');
+  if((ST.prod_issues||[]).some(function(i){ return i.order_id===mo.id; })) throw new Error('该工单已领料');
+  var bd = costBreakdown(mo.item_code); var plan = [];
+  bd.components.forEach(function(c){
+    var need = Math.round(Number(mo.qty)*c.qty*10000)/10000;
+    if(c.is_batch){
+      var avail = batchRem(c.code);
+      if(avail+0.0001 < need) throw new Error('物料 '+c.code+' 批次可用量不足（需 '+fmtQty(need)+'，可用 '+fmtQty(avail)+'）');
+      plan.push({c:c, need:need});
+    } else {
+      var stk = P(c.code)?Number(P(c.code).stock)||0:0;
+      if(stk+0.0001 < need) throw new Error('物料 '+c.code+' 库存不足（需 '+fmtQty(need)+'，可用 '+fmtQty(stk)+'）');
+      plan.push({c:c, need:need});
+    }
+  });
+  plan.forEach(function(it){
+    var c = it.c;
+    if(c.is_batch){
+      var rows = (ST.batches||[]).filter(function(b){ return b.item_code===c.code && (b.qty_in-b.qty_out)>0.0001; })
+        .sort(function(a,b){ return (a.in_date||'').localeCompare(b.in_date||'') || (a.id-b.id); });
+      var left = it.need;
+      rows.forEach(function(b){
+        if(left<=0.0001) return;
+        var rem = Number(b.qty_in)-Number(b.qty_out); var take = Math.min(rem,left);
+        b.qty_out = Math.round((Number(b.qty_out)+take)*10000)/10000;
+        ST.prod_issues.push({id:nextId(ST.prod_issues), order_id:mo.id, item_code:c.code, batch_no:b.batch_no, qty:Math.round(take*10000)/10000, issue_date:TODAY});
+        left -= take;
+      });
+    } else {
+      ST.prod_issues.push({id:nextId(ST.prod_issues), order_id:mo.id, item_code:c.code, batch_no:'', qty:it.need, issue_date:TODAY});
+    }
+    var p = P(c.code); if(p && !c.is_batch){ p.stock = Math.round((Number(p.stock)-it.need)*10000)/10000; }
+    else if(p){ p.stock = Math.round((Number(p.stock)-it.need)*10000)/10000; }
+  });
+  mo.status = '生产中';
+  saveState();
+}
+function finishMo(mo, qty){
+  if(mo.status === '完工') throw new Error('该工单已完工入库');
+  if(!(ST.prod_confirms||[]).some(function(c){ return c.order_id===mo.id; })) throw new Error('请先报工再完工入库');
+  qty = Number(qty)||Number(mo.qty);
+  if(!(qty>0)) throw new Error('入库数量必须大于0');
+  var n = (ST.batches||[]).filter(function(b){ return b.item_code===mo.item_code; }).length;
+  var batchNo = 'P' + TODAY.slice(2).replace(/-/g,'') + '-' + (n+1<10?'0':'') + (n+1);
+  ST.batches.push({id:nextId(ST.batches), item_code:mo.item_code, batch_no:batchNo, lot_no:'', qty_in:Math.round(qty*10000)/10000, qty_out:0, in_date:TODAY, supplier_name:'', note:'工单 '+mo.order_no+' 完工入库'});
+  var p = P(mo.item_code); if(p) p.stock = Math.round((Number(p.stock)+qty)*10000)/10000;
+  mo.status = '完工'; mo.finish_date = TODAY; mo.batch_no = batchNo;
+  saveState();
+  return batchNo;
+}
+function convertQuote(q){
+  if(q.so_id) throw new Error('该报价单已转销售单');
+  var p = P(q.item_code); if(!p) throw new Error('物料不存在');
+  var stock = Number(p.stock)||0;
+  if(stock+0.0001 < Number(q.qty)) throw new Error('成品库存不足（当前 '+fmtQty(stock)+'），请先完成生产订单入库后再转销售单');
+  var so = {id:nextId(ST.sales_orders), order_no:nextNo('XS', ST.sales_orders), customer_id:q.customer_id,
+    order_date:TODAY, total_amount:Number(q.total_price), received_amount:0,
+    note:'报价单 '+q.quote_no+' 转销售订单', ref_no:q.quote_no,
+    items:[{order_id:nextId(ST.sales_orders), product_id:p.id, qty:Number(q.qty), price:Number(q.unit_price),
+      amount:Number(q.total_price), cost:Number(p.purchase_price)||0}]};
+  ST.sales_orders.push(so);
+  p.stock = Math.round((stock - Number(q.qty))*10000)/10000;
+  q.so_id = so.id; q.status = '已转订单';
+  saveState();
+  return so;
+}
+function shipMo(mo, soId, qty){
+  if(mo.status!=='完工' || !mo.batch_no) throw new Error('仅「完工」状态的工单可以登记发货去向');
+  var so = (ST.sales_orders||[]).find(function(x){ return x.id===soId; });
+  if(!so) throw new Error('请选择要关联的销售出库单');
+  var b = (ST.batches||[]).find(function(x){ return x.item_code===mo.item_code && x.batch_no===mo.batch_no; });
+  var shipped = (ST.batch_shipments||[]).filter(function(x){ return x.batch_id===b.id; }).reduce(function(s,x){ return s+Number(x.qty); },0);
+  var remain = Number(b.qty_in)-Number(b.qty_out)-shipped;
+  if(Number(qty) > remain+0.0001) throw new Error('超出该批次可关联数量（剩余 '+fmtQty(remain)+'）');
+  ST.batch_shipments.push({id:nextId(ST.batch_shipments), batch_id:b.id, so_id:soId, qty:Math.round(Number(qty)*10000)/10000, note:'客户 '+partyName('customer', so.customer_id)});
+  b.qty_out = Math.round((Number(b.qty_out)+Number(qty))*10000)/10000;
+  saveState();
+  return so.order_no;
+}
+function traceBatch(bno){
+  var b = (ST.batches||[]).find(function(x){ return x.batch_no===bno; });
+  if(!b) throw new Error('批次不存在：'+bno);
+  var p = P(b.item_code) || {};
+  var produced = (ST.prod_orders||[]).filter(function(o){ return o.item_code===b.item_code && o.batch_no===bno; });
+  var consumed = (ST.prod_issues||[]).filter(function(i){ return i.item_code===b.item_code && i.batch_no===bno; })
+    .map(function(i){ return (ST.prod_orders||[]).find(function(o){ return o.id===i.order_id; }); })
+    .filter(Boolean);
+  var seen = {}; var mos = [];
+  produced.forEach(function(r){ if(!seen[r.id]){ seen[r.id]=1; mos.push({rel:'产出', r:r}); } });
+  consumed.forEach(function(r){ if(!seen[r.id]){ seen[r.id]=1; mos.push({rel:'领用', r:r}); } });
+  mos = mos.map(function(m){
+    var r = m.r;
+    var issues = (ST.prod_issues||[]).filter(function(i){ return i.order_id===r.id; }).map(function(i){
+      var ip = P(i.item_code)||{};
+      var ib = (ST.batches||[]).find(function(x){ return x.item_code===i.item_code && x.batch_no===i.batch_no; })||{};
+      return {item_code:i.item_code, item_name:ip.name||'', unit:ip.unit||'', batch_no:i.batch_no, lot_no:ib.lot_no||'', qty:Number(i.qty), issue_date:i.issue_date};
+    });
+    var confirms = (ST.prod_confirms||[]).filter(function(c){ return c.order_id===r.id; }).map(function(c){
+      var w = (ST.work_centers||[]).find(function(x){ return x.code===c.wc_code; })||{};
+      return {op_no:c.op_no, op_desc:'', wc_code:c.wc_code, wc_name:w.name||c.wc_code, hours:Number(c.hours), worker:c.worker||'', qty_ok:Number(c.qty_ok), qty_ng:Number(c.qty_ng), conf_date:c.conf_date};
+    });
+    var ships = [];
+    if(r.batch_no){
+      var rb = (ST.batches||[]).find(function(x){ return x.item_code===r.item_code && x.batch_no===r.batch_no; });
+      if(rb){
+        ships = (ST.batch_shipments||[]).filter(function(s){ return s.batch_id===rb.id; }).map(function(s){
+          var so = (ST.sales_orders||[]).find(function(x){ return x.id===s.so_id; })||{};
+          return {so_no:so.order_no||'', order_date:so.order_date||'', customer:partyName('customer', so.customer_id), qty:Number(s.qty)};
+        });
+      }
+    }
+    var qu = r.quote_id ? (ST.quotations||[]).find(function(x){ return x.id===r.quote_id; }) : null;
+    return {rel:m.rel, order:prodOrderRow(r), issues:issues, confirms:confirms, shipments:ships, quote_no:qu?qu.quote_no:''};
+  });
+  return {batch:b, product:p, mode:produced.length?'produced':(consumed.length?'consumed':'none'), mos:mos};
+}
+function productionReport(month){
+  var orders = (ST.prod_orders||[]).filter(function(o){ return String(o.finish_date||'').indexOf(month)===0; });
+  var rows = [], tm=0, tl=0, tq=0;
+  orders.forEach(function(o){
+    var mat = (ST.prod_issues||[]).filter(function(i){ return i.order_id===o.id; }).reduce(function(s,i){ var p=P(i.item_code)||{}; return s + Number(i.qty)*(Number(p.purchase_price)||0); },0);
+    var labor = (ST.prod_confirms||[]).filter(function(c){ return c.order_id===o.id; }).reduce(function(s,c){ var w=(ST.work_centers||[]).find(function(x){ return x.code===c.wc_code; })||{}; return s + Number(c.hours)*(Number(w.rate)||0); },0);
+    var qty = Number(o.qty)||1; var p2 = P(o.item_code)||{}; var std = Number(p2.purchase_price)||0;
+    var unit = (mat+labor)/qty;
+    rows.push({order_no:o.order_no, finish_date:o.finish_date, item_code:o.item_code, qty:Number(o.qty), batch_no:o.batch_no||'', material:Math.round(mat*100)/100, labor:Math.round(labor*100)/100, unit_cost:Math.round(unit*100)/100, std_cost:std, diff:Math.round((unit-std)*100)/100});
+    tm+=mat; tl+=labor; tq+=Number(o.qty);
+  });
+  return {month:month, list:rows, total:{orders:rows.length, qty:Math.round(tq*100)/100, material:Math.round(tm*100)/100, labor:Math.round(tl*100)/100, unit_cost:tq?Math.round((tm+tl)/tq*100)/100:0}};
+}
+
+// ---------------- 仪表盘 ----------------
+RENDER.dashboard = async function(){
+  var month = TODAY.slice(0,7);
+  var sos = (ST.sales_orders||[]).filter(function(o){ return (o.order_date||'').indexOf(month)===0; });
+  var sales = sos.reduce(function(s,o){ return s+Number(o.total_amount); },0);
+  var cost = sos.reduce(function(s,o){ return s+(o.items||[]).reduce(function(x,i){ return x+Number(i.qty)*Number(i.cost); },0); },0);
+  var inT = (ST.transactions||[]).filter(function(t){ return (t.trans_date||'').indexOf(month)===0 && Number(t.direction)>0 && t.category==='其他收入'; }).reduce(function(s,t){ return s+Number(t.amount); },0);
+  var outT = (ST.transactions||[]).filter(function(t){ return (t.trans_date||'').indexOf(month)===0 && Number(t.direction)<0 && t.category==='其他支出'; }).reduce(function(s,t){ return s+Number(t.amount); },0);
+  var recv = (ST.sales_orders||[]).reduce(function(s,o){ return s+Number(o.total_amount)-Number(o.received_amount); },0);
+  var pay = (ST.purchase_orders||[]).reduce(function(s,o){ return s+Number(o.total_amount)-Number(o.paid_amount); },0);
+  var warns = (ST.products||[]).filter(function(p){ return p.enabled && Number(p.stock) < Number(p.safety_stock); });
+  var cards = [
+    ['本月销售额', '¥'+money(sales), 'blue'],
+    ['本月毛利', '¥'+money(sales-cost), (sales-cost)>=0?'green':'red'],
+    ['本月净利润', '¥'+money(sales-cost+inT-outT), (sales-cost+inT-outT)>=0?'green':'red'],
+    ['应收余额', '¥'+money(recv), 'orange'],
+    ['应付余额', '¥'+money(pay), 'orange'],
+    ['库存预警', warns.length+' 项', warns.length?'red':'green']
+  ];
+  var cardsHtml = '<div class="cards">' + cards.map(function(c){
+    return '<div class="card"><div class="lbl">'+c[0]+'</div><div class="val '+c[2]+'">'+c[1]+'</div></div>';
+  }).join('') + '</div>';
+  var warnRows = warns.map(function(p){
+    return '<tr><td>'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td class="num">'+fmtQty(p.stock)+'</td><td class="num">'+fmtQty(p.safety_stock)+'</td></tr>';
+  }).join('');
+  var warnPanel = '<div class="panel"><div class="head-row"><h3>库存预警（低于安全库存）</h3></div>' + tableHtml(['编码','名称','当前库存','安全库存'], warnRows) + '</div>';
+  var recent = [];
+  (ST.sales_orders||[]).forEach(function(o){ recent.push({kind:'sales', no:o.order_no, date:o.order_date, party:partyName('customer',o.customer_id), total:o.total_amount}); });
+  (ST.purchase_orders||[]).forEach(function(o){ recent.push({kind:'purchase', no:o.order_no, date:o.order_date, party:partyName('supplier',o.supplier_id), total:o.total_amount}); });
+  recent.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  var recentRows = recent.slice(0,8).map(function(o){
+    return '<tr><td>'+badge(o.kind==='sales'?'销售':'采购', o.kind==='sales'?'blue':'gray')+'</td><td>'+esc(o.no)+'</td><td>'+esc(o.date)+'</td><td>'+esc(o.party||'-')+'</td><td class="num">¥'+money(o.total)+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = cardsHtml
+    + '<div class="panel"><div class="head-row"><h3>试点流程（S/4 标准口径）</h3></div><div class="muted">'
+    + '① 「急单报价」选产品＋数量试算（材料/工时/表面处理自动算成本）<br>'
+    + '② 「生产制造」缺料检查 → 领料（自动扣炉号）→ 报工 → 完工入库（自动生成成品批次）<br>'
+    + '③ 报价单「转销售单」发货收款　④ 「批次追溯」输入批次号，一键追溯到原料炉号、工序与客户<br>'
+    + '⑤ 「生产成本」看工单成本与标准成本差异。<br>'
+    + '演示日期固定在 '+TODAY+'；本页数据仅存您浏览器；<b>正式上线为生产环境割接项目（2-6 周），试点≠生产系统。</b></div></div>'
+    + warnPanel
+    + '<div class="panel"><div class="head-row"><h3>最近单据</h3></div>' + tableHtml(['类型','单号','日期','往来单位','金额'], recentRows) + '</div>';
+};
+
+// ---------------- 急单报价 ----------------
+var _quoteProds = [], _lastCalc = null, _quoteRows = [];
+RENDER.quote = async function(){
+  _quoteProds = (ST.products||[]).filter(function(p){ return p.item_type==='成品' || p.item_type==='半成品'; });
+  _quoteRows = (ST.quotations||[]).slice().sort(function(a,b){ return b.id-a.id; });
+  var opts = _quoteProds.map(function(p){ return '<option value="'+esc(p.code)+'">'+esc(p.code+' '+p.name)+'</option>'; }).join('');
+  var finOpts = ['无','阳极氧化','发黑','达克罗'].map(function(f){ return '<option value="'+f+'">'+f+'</option>'; }).join('');
+  var form = '<div class="panel"><div class="toolbar">'
+    + '<select id="qItem" style="min-width:230px">'+opts+'</select>'
+    + '<input id="qQty" type="number" step="any" min="1" placeholder="数量" style="width:110px">'
+    + '<select id="qFinish">'+finOpts+'</select>'
+    + '<label class="chk">毛利率 <input id="qMargin" type="number" step="0.01" min="0" max="0.9" value="0.25" style="width:66px"></label>'
+    + '<label class="chk">管理费率 <input id="qAdmin" type="number" step="0.01" min="0" max="0.5" value="0.08" style="width:66px"></label>'
+    + '<button class="btn primary" onclick="quoteCalc()">试算</button>'
+    + '</div><div id="quoteResult"><div class="muted">选择产品与数量后点「试算」：按 BOM 材料成本＋工艺路线工时成本＋表面处理＋管理费率自动出报价草稿——闸门在人，报价单确认后才发客户。可试试：10001 × 500，阳极氧化。</div></div></div>';
+  var rows = _quoteRows.map(function(q,i){
+    var st = q.status==='已转订单' ? badge('已转订单 '+soNoOf(q.so_id),'green') : badge('报价中','blue');
+    var acts = q.status!=='已转订单'
+      ? '<button class="btn link" onclick="quoteToMo('+q.id+')">生成工单</button><button class="btn link" onclick="quoteConvertById('+q.id+')">转销售单</button><button class="btn link" style="color:var(--red)" onclick="quoteDelete('+q.id+')">删除</button>'
+      : esc(soNoOf(q.so_id));
+    return '<tr><td>'+esc(q.quote_no)+'</td><td>'+esc(q.quote_date)+'</td><td>'+esc(q.item_code+' '+(P(q.item_code)?P(q.item_code).name:''))+'</td>'
+      + '<td class="num">'+fmtQty(q.qty)+'</td><td>'+esc(q.finish)+'</td><td class="num">¥'+money(q.unit_price)+'</td>'
+      + '<td class="num">¥'+money(q.total_price)+'</td><td class="num">'+(q.lead_days||0)+'天</td>'
+      + '<td>'+esc(q.customer_id?partyName('customer',q.customer_id):'-')+'</td><td>'+st+'</td><td>'+acts+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = form
+    + '<div class="panel"><div class="head-row"><h3>报价单记录</h3></div>'
+    + tableHtml(['单号','日期','产品','数量','表面处理','单价','总价','交期预估','客户','状态','操作'], rows) + '</div>';
+};
+function soNoOf(soId){ var s = (ST.sales_orders||[]).find(function(x){ return x.id===soId; }); return s?s.order_no:''; }
+function quoteCalc(){
+  var item = $('#qItem').value; var qty = Number($('#qQty').value)||0;
+  if(!item){ toast('请选择产品', false); return; }
+  if(!(qty>0)){ toast('请填写数量', false); return; }
+  var d = quoteCalcIn(item, qty, $('#qFinish').value, Number($('#qMargin').value)||0, Number($('#qAdmin').value)||0);
+  _lastCalc = d;
+  var compRows = d.components.map(function(c){ return '<tr><td>'+esc(c.code)+'</td><td>'+esc(c.name)+'</td><td class="num">'+fmtQty(c.qty)+' '+esc(c.unit)+'</td><td class="num">¥'+money(c.price)+'</td><td class="num">¥'+money(c.cost)+'</td></tr>'; }).join('');
+  var opRows = d.ops.map(function(o){ return '<tr><td>'+esc(o.op_no)+'</td><td>'+esc(o.op_desc)+'</td><td>'+esc(o.wc_name)+'</td><td class="num">'+fmtQty(o.hours)+'h</td><td class="num">¥'+money(o.rate)+'/h</td><td class="num">¥'+money(o.cost)+'</td></tr>'; }).join('');
+  var diff = d.unit_price - d.catalog_price;
+  $('#quoteResult').innerHTML =
+    '<div class="cards">'
+    + '<div class="card"><div class="lbl">单位成本（含表面处理）</div><div class="val">¥'+money(d.unit_cost)+'</div></div>'
+    + '<div class="card"><div class="lbl">建议报价单价</div><div class="val blue">¥'+money(d.unit_price)+'</div></div>'
+    + '<div class="card"><div class="lbl">本单总价</div><div class="val blue">¥'+money(d.total_price)+'</div></div>'
+    + '<div class="card"><div class="lbl">交期预估</div><div class="val orange">'+d.lead_days+' 天</div></div>'
+    + '</div>'
+    + '<div class="muted">材料 ¥'+money(d.material)+' ＋ 工时 ¥'+money(d.labor)+' ＋ 表面处理 ¥'+money(d.finish_fee)
+    + '，管理费 ¥'+money(d.admin_fee)+'；目录价 ¥'+money(d.catalog_price)+'（'+(diff>=0?'高出':'低于')+' ¥'+money(Math.abs(diff))+'）<br>急单交期按两班产能口径预估；加急排产另行压缩，以缺料检查为准。</div>'
+    + '<div style="margin:10px 0"><button class="btn primary" onclick="quoteSaveModal()">保存为报价单</button></div>'
+    + '<div class="frm-grid"><div>'+ tableHtml(['组件','名称','单件用量','单价','单位材料成本'], compRows) +'</div>'
+    + '<div>'+ tableHtml(['工序','说明','工作中心','单件工时','费率','单位工时成本'], opRows) +'</div></div>';
+}
+function quoteSaveModal(){
+  var d = _lastCalc;
+  if(!d){ toast('请先试算', false); return; }
+  var opts = (ST.customers||[]).map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join('');
+  openModal('保存报价单 - ' + d.item_code + ' × ' + fmtQty(d.qty),
+    '<div class="frm-row"><label>试算结果</label><div class="static">单价 ¥'+money(d.unit_price)+'，总价 ¥'+money(d.total_price)+'，交期约 '+d.lead_days+' 天</div></div>'
+    + '<div class="frm-row"><label>客户</label><select id="qsCust">'+opts+'</select></div>'
+    + '<div class="frm-row"><label>日期</label><input type="date" id="qsDate" value="'+TODAY+'"></div>'
+    + '<div class="frm-row"><label>备注</label><input id="qsNote"></div>',
+    function(){
+      var q = {id:nextId(ST.quotations), quote_no:nextNo('BJ', ST.quotations, 'quote_no'), item_code:d.item_code, qty:d.qty,
+        finish:d.finish, target_margin:d.target_margin, admin_rate:d.admin_rate, unit_price:d.unit_price,
+        total_price:d.total_price, lead_days:d.lead_days, customer_id:Number($('#qsCust').value)||0,
+        so_id:0, status:'报价中', quote_date:$('#qsDate').value||TODAY, note:($('#qsNote').value||'').trim()};
+      ST.quotations.push(q); saveState();
+      toast('报价单 ' + q.quote_no + ' 已保存'); refresh();
+    }, {okText:'保存'});
+}
+function quoteToMo(qid){
+  var q = ST.quotations.find(function(x){ return x.id===qid; });
+  if(!q) return;
+  if((ST.prod_orders||[]).some(function(o){ return o.quote_id===qid; })){ toast('该报价单已生成过工单', false); return; }
+  openModal('按报价单 ' + q.quote_no + ' 生成生产工单',
+    '<div class="frm-row"><label>产品</label><div class="static">'+esc(q.item_code+' '+(P(q.item_code)?P(q.item_code).name:''))+'</div></div>'
+    + '<div class="frm-row"><label>数量</label><div class="static">'+fmtQty(q.qty)+'</div></div>'
+    + '<div class="muted">生成后到「生产制造」：缺料检查 → 领料 → 报工 → 完工入库，再回本页转销售单。</div>',
+    function(){
+      var mo = {id:nextId(ST.prod_orders), order_no:nextNo('MO', ST.prod_orders), item_code:q.item_code, qty:q.qty,
+        status:'计划', so_id:0, quote_id:qid, batch_no:'', order_date:TODAY, finish_date:'', note:'报价单 '+q.quote_no};
+      ST.prod_orders.push(mo); saveState();
+      toast('生产工单已创建：' + mo.order_no); nav('prod');
+    }, {okText:'生成工单'});
+}
+function quoteConvertById(qid){
+  var q = ST.quotations.find(function(x){ return x.id===qid; });
+  if(!q) return;
+  openModal('报价单 ' + q.quote_no + ' 转销售出库单',
+    '<div class="frm-row"><label>产品</label><div class="static">'+esc(q.item_code+' '+(P(q.item_code)?P(q.item_code).name:''))+' × '+fmtQty(q.qty)+'</div></div>'
+    + '<div class="frm-row"><label>单价/总价</label><div class="static">¥'+money(q.unit_price)+' / ¥'+money(q.total_price)+'</div></div>'
+    + '<div class="muted">库存不足时系统会拒绝转单（闸门：先完工入库再发货）。</div>',
+    function(){ var so = convertQuote(q); toast('已生成销售出库单 ' + so.order_no); refresh(); },
+    {okText:'转销售单'});
+}
+function quoteDelete(qid){
+  var q = ST.quotations.find(function(x){ return x.id===qid; });
+  if(!q) return;
+  if(q.so_id){ toast('已转销售单的报价不可删除', false); return; }
+  if(!confirm('确认删除报价单 ' + q.quote_no + '？')) return;
+  ST.quotations = ST.quotations.filter(function(x){ return x.id!==qid; }); saveState(); toast('已删除'); refresh();
+}
+
+// ---------------- 生产制造 ----------------
+RENDER.prod = async function(){
+  var rows = (ST.prod_orders||[]).slice().sort(function(a,b){ return b.id-a.id; }).map(function(o){
+    var d = prodOrderRow(o);
+    var st = d.status==='完工' ? badge('完工','green') : (d.status==='生产中' ? badge('生产中','orange') : badge('计划','blue'));
+    var link = d.quote_no ? '报价 '+d.quote_no : (d.so_no ? '销售单 '+d.so_no : '');
+    var acts = '<button class="btn link" onclick="prodDetail('+o.id+')">详情</button>'
+      + '<button class="btn link" onclick="prodCheck('+o.id+')">缺料检查</button>';
+    if(d.status==='计划') acts += '<button class="btn link" onclick="prodIssueById('+o.id+')">领料</button><button class="btn link" style="color:var(--red)" onclick="prodDelete('+o.id+')">删除</button>';
+    if(d.status==='生产中') acts += '<button class="btn link" onclick="prodConfirmById('+o.id+')">报工</button><button class="btn link" onclick="prodFinishById('+o.id+')">完工入库</button>';
+    if(d.status==='完工') acts += '<button class="btn link" onclick="prodShipById('+o.id+')">登记发货去向</button>';
+    return '<tr><td>'+esc(d.order_no)+'</td><td>'+esc(d.order_date)+'</td><td>'+esc(d.item_code+' '+d.item_name)+'</td>'
+      + '<td class="num">'+fmtQty(d.qty)+'</td><td>'+st+'</td><td>'+esc(d.batch_no||'-')+'</td><td>'+esc(link)+'</td><td>'+esc(d.note||'')+'</td><td>'+acts+'</td></tr>';
+  }).join('');
+  var tip = (ST.quotations||[]).some(function(q){ return q.status!=='已转订单'; })
+    ? '<div class="muted" style="margin-bottom:10px">提示：报价单「生成工单」会出现在这里；演示主线：缺料检查 → 领料 → 报工 × 工序 → 完工入库 → 登记发货去向。</div>' : '';
+  $('#content').innerHTML = '<div class="panel">'
+    + '<div class="toolbar"><h3 style="margin:0">生产工单</h3><span style="flex:1"></span>'
+    + '<button class="btn ghost sm" onclick="nav(\'quote\')">去急单报价创建工单</button></div>' + tip
+    + tableHtml(['工单号','日期','产品','数量','状态','产出批次','关联','备注','操作'], rows) + '</div>';
+};
+function prodDetail(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  var d = prodOrderRow(o);
+  var issRows = (ST.prod_issues||[]).filter(function(i){ return i.order_id===oid; }).map(function(i){
+    var ip = P(i.item_code)||{}; var ib = (ST.batches||[]).find(function(b){ return b.item_code===i.item_code && b.batch_no===i.batch_no; })||{};
+    return '<tr><td>'+esc(i.item_code)+'</td><td>'+esc(ip.name||'')+'</td><td>'+esc(i.batch_no||'-')+'</td><td>'+esc(ib.lot_no||'')+'</td><td class="num">'+fmtQty(i.qty)+' '+esc(ip.unit||'')+'</td><td>'+esc(i.issue_date)+'</td></tr>';
+  }).join('');
+  var confRows = (ST.prod_confirms||[]).filter(function(c){ return c.order_id===oid; }).map(function(c){
+    var w = (ST.work_centers||[]).find(function(x){ return x.code===c.wc_code; })||{};
+    return '<tr><td>'+esc(c.op_no)+'</td><td>'+esc(w.name||c.wc_code)+'</td><td class="num">'+fmtQty(c.hours)+'h</td><td>'+esc(c.worker||'')+'</td><td class="num">'+fmtQty(c.qty_ok)+'</td><td class="num">'+fmtQty(c.qty_ng)+'</td><td>'+esc(c.conf_date)+'</td></tr>';
+  }).join('');
+  var batchHtml = d.batch_no ? '<div class="frm-row"><label>产出批次</label><div class="static">'+esc(d.batch_no)+'</div></div>' : '';
+  openModal('工单详情 ' + d.order_no,
+    '<div class="frm-grid" style="margin-bottom:12px">'
+    + '<div class="frm-row"><label>产品</label><div class="static">'+esc(d.item_code+' '+d.item_name)+'</div></div>'
+    + '<div class="frm-row"><label>数量/状态</label><div class="static">'+fmtQty(d.qty)+' / '+esc(d.status)+'</div></div>'+batchHtml+'</div>'
+    + '<h3 style="font-size:13px;margin:6px 0">领料明细</h3>' + tableHtml(['组件','名称','批次','炉号','数量','日期'], issRows)
+    + '<h3 style="font-size:13px;margin:10px 0 6px">报工明细</h3>' + tableHtml(['工序','工作中心','工时','操作工','合格','不良','日期'], confRows),
+    null, {hideSave:true, wide:true});
+}
+function prodCheck(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  var d = checkMo(o);
+  var rows = d.lines.map(function(l){
+    return '<tr><td>'+esc(l.code)+'</td><td>'+esc(l.name)+'</td><td class="num">'+fmtQty(l.need)+'</td><td class="num">'+fmtQty(l.avail)+'</td><td>'+(l.short>0.0001?badge('缺 '+fmtQty(l.short),'red'):badge('满足','green'))+'</td></tr>';
+  }).join('');
+  openModal('缺料检查 - ' + o.order_no,
+    '<div class="cards">'
+    + '<div class="card"><div class="lbl">齐套结论</div><div class="val '+(d.enough?'green':'red')+'">'+(d.enough?'齐套':'缺料')+'</div></div>'
+    + '<div class="card"><div class="lbl">预计生产工时</div><div class="val">'+fmtQty(Math.round(Number(o.qty)*d.unit_hours*100)/100)+' h</div></div>'
+    + '<div class="card"><div class="lbl">交期预估</div><div class="val orange">'+d.lead_days+' 天</div></div></div>'
+    + tableHtml(['组件','名称','需求','可用','结论'], rows), null, {hideSave:true, wide:true});
+}
+function prodIssueById(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  openModal('工单领料 - ' + o.order_no,
+    '<div class="frm-row"><label>工单</label><div class="static">'+esc(o.item_code+' '+(P(o.item_code)?P(o.item_code).name:''))+' × '+fmtQty(o.qty)+'</div></div>'
+    + '<div class="muted">按 BOM×数量自动领料，批次物料按先进先出（FEFO）扣减并记录炉号。建议先做「缺料检查」。</div>',
+    function(){ issueMo(o); toast('领料完成，工单转入生产中'); refresh(); }, {okText:'确认领料'});
+}
+function prodConfirmById(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  var rt = (ST.routings||[]).filter(function(r){ return r.item_code===o.item_code; });
+  if(!rt.length){ toast('该物料未维护工艺路线', false); return; }
+  var opts = rt.map(function(r){
+    var w = (ST.work_centers||[]).find(function(x){ return x.code===r.wc_code; })||{};
+    return '<option value="'+esc(r.op_no)+'" data-wc="'+esc(r.wc_code)+'" data-hours="'+r.hours+'">'+esc(r.op_no+' '+(r.op_desc||'')+'（'+(w.name||r.wc_code)+'，单件'+fmtQty(r.hours)+'h）')+'</option>';
+  }).join('');
+  openModal('工单报工 - ' + o.order_no,
+    '<div class="frm-row"><label>工序</label><select id="mcOp">'+opts+'</select></div>'
+    + '<div class="frm-grid">'
+    + '<div class="frm-row"><label>本批工时(h)</label><input type="number" id="mcHours" step="any" min="0.01"></div>'
+    + '<div class="frm-row"><label>操作工</label><input id="mcWorker" placeholder="如 吴卫东"></div>'
+    + '<div class="frm-row"><label>合格数</label><input type="number" id="mcOk" step="any" min="0" value="'+fmtQty(o.qty)+'"></div>'
+    + '<div class="frm-row"><label>不良数</label><input type="number" id="mcNg" step="any" min="0" value="0"></div></div>'
+    + '<div class="frm-row"><label>日期</label><input type="date" id="mcDate" value="'+TODAY+'"></div>',
+    function(){
+      var sel = $('#mcOp').selectedOptions[0];
+      var hours = Number($('#mcHours').value)||0;
+      if(!(hours>0)) throw new Error('请填写工时');
+      if(o.status==='完工') throw new Error('该工单已完工，不能再报工');
+      ST.prod_confirms.push({id:nextId(ST.prod_confirms), order_id:o.id, op_no:sel.value, wc_code:sel.dataset.wc,
+        hours:hours, worker:($('#mcWorker').value||'').trim(), qty_ok:Number($('#mcOk').value)||0,
+        qty_ng:Number($('#mcNg').value)||0, conf_date:$('#mcDate').value||TODAY});
+      if(o.status==='计划') o.status='生产中';
+      saveState(); toast('报工已登记'); refresh();
+    }, {okText:'登记报工'});
+}
+function prodFinishById(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  openModal('完工入库 - ' + o.order_no,
+    '<div class="frm-row"><label>产品</label><div class="static">'+esc(o.item_code+' '+(P(o.item_code)?P(o.item_code).name:''))+'</div></div>'
+    + '<div class="frm-grid">'
+    + '<div class="frm-row"><label>入库数量</label><input type="number" id="mfQty" step="any" min="1" value="'+fmtQty(o.qty)+'"></div>'
+    + '<div class="frm-row"><label>完工日期</label><input type="date" id="mfDate" value="'+TODAY+'"></div></div>'
+    + '<div class="muted">完工后自动生成成品生产批次，可在「批次追溯」一键追溯。</div>',
+    function(){ var bno = finishMo(o, $('#mfQty').value); toast('已入库，生成批次 ' + bno); refresh(); }, {okText:'完工入库'});
+}
+function prodShipById(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  if(!(ST.sales_orders||[]).length){ toast('请先转销售单', false); return; }
+  var opts = (ST.sales_orders||[]).slice().sort(function(a,b){ return b.id-a.id; }).map(function(s){
+    return '<option value="'+s.id+'">'+esc(s.order_no+' '+partyName('customer',s.customer_id)+'（'+s.order_date+'）')+'</option>';
+  }).join('');
+  openModal('登记发货去向 - 批次 ' + o.batch_no,
+    '<div class="frm-row"><label>销售单</label><select id="msSo">'+opts+'</select></div>'
+    + '<div class="frm-grid"><div class="frm-row"><label>数量</label><input type="number" id="msQty" step="any" min="1" value="'+fmtQty(o.qty)+'"></div></div>'
+    + '<div class="muted">登记后「批次追溯」可看到发往的客户，追溯链完整闭环。</div>',
+    function(){ var no = shipMo(o, Number($('#msSo').value), Number($('#msQty').value)); toast('已关联 ' + no + '，可在批次追溯查看'); refresh(); }, {okText:'登记'});
+}
+function prodDelete(oid){
+  var o = ST.prod_orders.find(function(x){ return x.id===oid; }); if(!o) return;
+  if(o.status!=='计划'){ toast('仅「计划」状态的工单可以删除', false); return; }
+  if(!confirm('确认删除工单 ' + o.order_no + '？')) return;
+  ST.prod_orders = ST.prod_orders.filter(function(x){ return x.id!==oid; }); saveState(); toast('已删除'); refresh();
+}
+
+// ---------------- 批次追溯 ----------------
+RENDER.trace = async function(){
+  var bl = (ST.batches||[]).slice().sort(function(a,b){ return String(b.in_date||'').localeCompare(String(a.in_date||'')); });
+  var opts = bl.map(function(b){ var p=P(b.item_code)||{}; return '<option value="'+esc(b.batch_no)+'">'+esc(b.batch_no+'（'+b.item_code+' '+(p.name||'')+'）')+'</option>'; }).join('');
+  $('#content').innerHTML = '<div class="panel"><div class="toolbar">'
+    + '<input id="trBatch" list="trBatchList" placeholder="输入或选择批次号（示例：P261111-02）" style="width:300px">'
+    + '<datalist id="trBatchList">'+opts+'</datalist>'
+    + '<button class="btn primary" onclick="traceRun()">一键追溯</button>'
+    + '<span class="muted">成品生产批次与原料炉批次均可双向追溯</span></div>'
+    + '<div id="traceResult"><div class="muted">试试输入 P261111-02（成品）或 AL-6061-261001（原料炉批次），30 秒看到审厂要的全链证据。</div></div></div>';
+};
+function traceRun(){
+  var bno = ($('#trBatch').value||'').trim();
+  if(!bno){ toast('请输入批次号', false); return; }
+  var d;
+  try{ d = traceBatch(bno); }catch(e){ toast(e.message, false); return; }
+  var b = d.batch, p = d.product;
+  var card = '<div class="cards">'
+    + '<div class="card"><div class="lbl">物料</div><div class="val" style="font-size:15px">'+esc(b.item_code+' '+(p.name||''))+'</div></div>'
+    + '<div class="card"><div class="lbl">批次号 / 炉号</div><div class="val" style="font-size:15px">'+esc(b.batch_no)+(b.lot_no?' / '+esc(b.lot_no):'')+'</div></div>'
+    + '<div class="card"><div class="lbl">剩余数量</div><div class="val">'+fmtQty((b.qty_in||0)-(b.qty_out||0))+' '+esc(p.unit||'')+'</div></div>'
+    + '<div class="card"><div class="lbl">来源 / 日期</div><div class="val" style="font-size:15px">'+esc(b.supplier_name||b.note||'-')+'<br><span style="font-size:12px;color:var(--sub)">'+esc(b.in_date||'')+'</span></div></div>'
+    + '</div>';
+  var mos = (d.mos||[]).map(function(m){
+    var issRows = (m.issues||[]).map(function(x){ return '<tr><td>'+esc(x.item_code)+'</td><td>'+esc(x.item_name||'')+'</td><td>'+esc(x.batch_no||'-')+'</td><td>'+esc(x.lot_no||'')+'</td><td class="num">'+fmtQty(x.qty)+' '+esc(x.unit||'')+'</td><td>'+esc(x.issue_date)+'</td></tr>'; }).join('');
+    var confRows = (m.confirms||[]).map(function(x){ return '<tr><td>'+esc(x.op_no)+'</td><td>'+esc(x.wc_name||x.wc_code)+'</td><td class="num">'+fmtQty(x.hours)+'h</td><td>'+esc(x.worker||'')+'</td><td class="num">'+fmtQty(x.qty_ok)+'</td><td class="num">'+fmtQty(x.qty_ng)+'</td></tr>'; }).join('');
+    var shipRows = (m.shipments||[]).map(function(x){ return '<tr><td>'+esc(x.so_no)+'</td><td>'+esc(x.order_date)+'</td><td>'+esc(x.customer||'-')+'</td><td class="num">'+fmtQty(x.qty)+'</td></tr>'; }).join('');
+    var title = (m.rel==='产出' ? '本批次产出自工单 ' : '本批次用于工单 ') + m.order.order_no + (m.quote_no ? '（报价 '+m.quote_no+'）' : '');
+    return '<div class="panel"><h3>'+esc(title)+'　'+badge(m.order.status, m.order.status==='完工'?'green':'blue')+'</h3>'
+      + '<h3 style="font-size:12.5px;color:var(--sub)">领料明细（原料批次/炉号）</h3>' + tableHtml(['组件编码','名称','批次','炉号','数量','日期'], issRows)
+      + '<h3 style="font-size:12.5px;color:var(--sub);margin-top:10px">报工明细（工序/机床/人员）</h3>' + tableHtml(['工序','工作中心','工时','操作工','合格','不良'], confRows)
+      + '<h3 style="font-size:12.5px;color:var(--sub);margin-top:10px">发货去向（客户）</h3>' + tableHtml(['销售单','日期','客户','数量'], shipRows)
+      + '</div>';
+  }).join('');
+  $('#traceResult').innerHTML = card + (mos || '<div class="muted">该批次暂无生产关联记录（纯采购/期初批次）。</div>');
+}
+
+// ---------------- 生产成本 ----------------
+RENDER.mfgcost = async function(){
+  var month = ($('#cmMonth') && $('#cmMonth').value) || TODAY.slice(0,7);
+  var d = productionReport(month);
+  var rows = d.list.map(function(r){
+    return '<tr><td>'+esc(r.order_no)+'</td><td>'+esc(r.finish_date)+'</td><td>'+esc(r.item_code)+'</td><td class="num">'+fmtQty(r.qty)+'</td><td>'+esc(r.batch_no||'-')+'</td>'
+      + '<td class="num">¥'+money(r.material)+'</td><td class="num">¥'+money(r.labor)+'</td><td class="num">¥'+money(r.unit_cost)+'</td><td class="num">¥'+money(r.std_cost)+'</td><td class="num'+(r.diff>0?' stock-warn':'')+'">'+(r.diff>=0?'+':'')+money(r.diff)+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = '<div class="panel"><div class="toolbar"><h3 style="margin:0">工单成本（标准成本口径）</h3>'
+    + '<input type="month" id="cmMonth" value="'+month+'" onchange="refresh()"></div>'
+    + '<div class="cards">'
+    + '<div class="card"><div class="lbl">完工工单</div><div class="val">'+d.total.orders+'</div></div>'
+    + '<div class="card"><div class="lbl">完工数量</div><div class="val">'+fmtQty(d.total.qty)+'</div></div>'
+    + '<div class="card"><div class="lbl">材料成本</div><div class="val">¥'+money(d.total.material)+'</div></div>'
+    + '<div class="card"><div class="lbl">工时成本</div><div class="val">¥'+money(d.total.labor)+'</div></div>'
+    + '<div class="card"><div class="lbl">平均单位成本</div><div class="val blue">¥'+money(d.total.unit_cost)+'</div></div></div>'
+    + tableHtml(['工单','完工日','产品','数量','批次','材料成本','工时成本','单位成本','标准成本','差异'], rows)
+    + '<div class="muted" style="margin-top:10px">材料成本＝领料数量×组件价；工时成本＝报工工时×工作中心费率；标准成本取物料主数据成本价，差异用于校准报价与成本。试试切换 2026-10 / 2026-11。</div></div>';
+};
+
+// ---------------- 销售出库（只读） ----------------
+RENDER.sales = async function(){
+  var rows = (ST.sales_orders||[]).slice().sort(function(a,b){ return (b.order_date||'').localeCompare(a.order_date||''); }).map(function(o){
+    var remain = Number(o.total_amount)-Number(o.received_amount);
+    var st = remain<=0.005 ? badge('已结清','green') : (Number(o.received_amount)>0 ? badge('部分收款','orange') : badge('未收','red'));
+    return '<tr><td>'+esc(o.order_no)+'</td><td>'+esc(o.order_date)+'</td><td>'+esc(partyName('customer',o.customer_id))+'</td>'
+      + '<td class="num">¥'+money(o.total_amount)+'</td><td class="num">¥'+money(o.received_amount)+'</td><td class="num">¥'+money(remain)+'</td><td>'+st+'</td><td>'+esc(o.note||'')+'</td>'
+      + '<td><button class="btn link" onclick="soDetail('+o.id+')">详情</button></td></tr>';
+  }).join('');
+  $('#content').innerHTML = '<div class="panel"><div class="toolbar"><h3 style="margin:0">销售出库单（演示版只读，本机版可开单收款）</h3></div>'
+    + tableHtml(['单号','日期','客户','金额','已收','未收','状态','备注','操作'], rows) + '</div>';
+};
+function soDetail(soId){
+  var o = (ST.sales_orders||[]).find(function(x){ return x.id===soId; }); if(!o) return;
+  var rows = (o.items||[]).map(function(it){
+    var p = (ST.products||[]).find(function(x){ return x.id===it.product_id; })||{};
+    return '<tr><td>'+esc(p.code||'')+'</td><td>'+esc(p.name||'(已删除)')+'</td><td class="num">'+fmtQty(it.qty)+'</td><td class="num">¥'+money(it.price)+'</td><td class="num">¥'+money(it.amount)+'</td></tr>';
+  }).join('');
+  openModal('单据详情 ' + o.order_no,
+    '<div class="frm-grid" style="margin-bottom:12px">'
+    + '<div class="frm-row"><label>客户</label><div class="static">'+esc(partyName('customer',o.customer_id))+'</div></div>'
+    + '<div class="frm-row"><label>日期</label><div class="static">'+esc(o.order_date)+'</div></div></div>'
+    + tableHtml(['编码','名称','数量','单价','金额'], rows)
+    + '<div class="muted" style="margin-top:8px">金额 ¥'+money(o.total_amount)+'｜已收 ¥'+money(o.received_amount)+'｜备注：'+esc(o.note||'-')+'</div>',
+    null, {hideSave:true, wide:true});
+}
+
+// ---------------- 采购入库（只读） ----------------
+RENDER.purchases = async function(){
+  var rows = (ST.purchase_orders||[]).slice().sort(function(a,b){ return (b.order_date||'').localeCompare(a.order_date||''); }).map(function(o){
+    var remain = Number(o.total_amount)-Number(o.paid_amount);
+    var st = remain<=0.005 ? badge('已结清','green') : (Number(o.paid_amount)>0 ? badge('部分付款','orange') : badge('未付','red'));
+    return '<tr><td>'+esc(o.order_no)+'</td><td>'+esc(o.order_date)+'</td><td>'+esc(partyName('supplier',o.supplier_id))+'</td>'
+      + '<td class="num">¥'+money(o.total_amount)+'</td><td class="num">¥'+money(o.paid_amount)+'</td><td class="num">¥'+money(remain)+'</td><td>'+st+'</td><td>'+esc(o.note||'')+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = '<div class="panel"><div class="toolbar"><h3 style="margin:0">采购入库单（演示版只读）</h3></div>'
+    + tableHtml(['单号','日期','供应商','金额','已付','未付','状态','备注'], rows)
+    + '<div class="muted" style="margin-top:10px">批次物料入库自动建批次并登记炉号（见批次追溯）。</div></div>';
+}
+
+// ---------------- 库存查询（只读） ----------------
+RENDER.inventory = async function(){
+  var list = ST.products||[];
+  var totalValue = list.filter(function(p){ return p.enabled; }).reduce(function(s,p){ return s + Number(p.stock)*(Number(p.purchase_price)||0); },0);
+  var warns = list.filter(function(p){ return p.enabled && Number(p.stock) < Number(p.safety_stock); });
+  var rows = list.map(function(p){
+    var warn = Number(p.stock) < Number(p.safety_stock);
+    return '<tr><td>'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.spec||'')+'</td><td>'+esc(p.unit||'')+'</td>'
+      + '<td class="num'+(warn?'':'')+'">'+fmtQty(p.stock)+'</td><td class="num">'+fmtQty(p.safety_stock)+'</td>'
+      + '<td class="num">¥'+money(Number(p.stock)*(Number(p.purchase_price)||0))+'</td><td>'+(warn?badge('需补货','red'):badge('正常','green'))+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = '<div class="cards">'
+    + '<div class="card"><div class="lbl">物料种类</div><div class="val blue">'+list.length+'</div></div>'
+    + '<div class="card"><div class="lbl">库存总金额（按成本价）</div><div class="val">¥'+money(totalValue)+'</div></div>'
+    + '<div class="card"><div class="lbl">库存预警</div><div class="val '+(warns.length?'red':'green')+'">'+warns.length+' 项</div></div></div>'
+    + '<div class="panel">' + tableHtml(['编码','名称','规格','单位','当前库存','安全库存','库存金额','状态'], rows) + '</div>';
+}
+
+// ---------------- 物料主数据（只读） ----------------
+RENDER.products = async function(){
+  var rows = (ST.products||[]).map(function(p){
+    return '<tr><td>'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.spec||'')+'</td><td>'+esc(p.unit||'')+'</td>'
+      + '<td>'+esc(p.category||'')+'</td><td>'+esc(p.item_type||'')+'</td><td>'+(p.is_batch?'是':'否')+'</td><td>'+esc(p.drawing_no||'')+'</td>'
+      + '<td class="num">¥'+money(p.purchase_price)+'</td><td class="num">¥'+money(p.sale_price)+'</td>'
+      + '<td class="num">'+fmtQty(p.safety_stock)+'</td><td class="num">'+fmtQty(p.stock)+'</td></tr>';
+  }).join('');
+  $('#content').innerHTML = '<div class="panel"><div class="toolbar"><h3 style="margin:0">物料主数据（演示版只读）</h3></div>'
+    + tableHtml(['编码','名称','规格','单位','分类','类型','批次','图号','成本价','售价','安全库存','当前库存'], rows)
+    + '<div class="muted" style="margin-top:10px">成本价＝标准成本（ΣBOM材料＋Σ工序工时×费率）；成品 10001 标准成本 201.13 元/件。</div></div>';
+}
+
+// ---------------- 关于与下载 ----------------
+RENDER.about = async function(){
+  $('#content').innerHTML = '<div class="panel"><h3>关于这个演示</h3><div class="muted">'
+    + '本页是「48 小时上线 SAP AI Skill」服务的试点演示：以虚构企业「无锡晟驰精密机械」为对象，'
+    + '按 S/4HANA 标准流程口径（O2C / P2P / 离散制造 / 批次追溯 / 产品成本）用样例数据跑通全链路。<br><br>'
+    + '<b style="color:var(--txt)">演示口径与边界（重要）</b><br>'
+    + '· 在线版为静态演示，数据仅存您的浏览器（localStorage），不联网、不上传；<br>'
+    + '· 本机版为 Python＋SQLite 单机系统（下载 zip 解压双击启动，需 Python 3.8+）；<br>'
+    + '· 48 小时上线的是「标准流程试点」，<b style="color:var(--red)">生产环境 S/4HANA 割接属于后续实施项目（约 2-6 周）</b>，试点不等于生产系统；<br>'
+    + '· 演示数据为虚构样例，数字员工/AI 辅助决策，出稿后仍由人工把关确认。<br><br>'
+    + '<b style="color:var(--txt)">交付物构成（试点包）</b>：试点系统（本机版）＋配置规格书＋主数据包＋上线执行报告。<br><br>'
+    + '</div><div style="margin-top:6px"><a class="btn primary" href="./s4-pilot-local.zip" download>下载本机版（zip）</a> '
+    + '<button class="btn ghost" onclick="resetDemo()">重置演示数据</button></div></div>'
+    + '<div class="panel"><h3>演示主线（2 分钟看完）</h3><div class="muted">'
+    + '1）「急单报价」选 10001 × 500、阳极氧化 → 试算出成本与建议价 → 保存报价单<br>'
+    + '2）报价单「生成工单」→「生产制造」缺料检查 → 领料 → 报工 → 完工入库（得到新批次）<br>'
+    + '3）报价单「转销售单」→「生产制造」登记发货去向<br>'
+    + '4）「批次追溯」输入新批次 → 看炉号/工序/人员/客户全链；<br>'
+    + '5）「生产成本」查看工单成本与标准成本差异。</div></div>';
+};
+
+buildNav();
+$('#mask').addEventListener('click', function(e){ if(e.target.id === 'mask') closeModal(); });
+nav('dashboard');
+</script>
+</body>
+</html>
